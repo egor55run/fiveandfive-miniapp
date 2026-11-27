@@ -2581,7 +2581,7 @@ select.rfield__input {
   z-index: 60;
   display: flex;
   flex-direction: column;
-  background: rgba(0, 0, 0, 0.94);
+  background: #000;
   padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px calc(env(safe-area-inset-bottom, 0px) + 12px);
 }
 .route-viewer__head {
@@ -2689,4 +2689,11 @@ select.rfield__input {
   border: 1px solid rgba(255, 176, 3, 0.4);
   border-radius: var(--r-full);
   cursor: pointer;
+}
+
+.route-viewer__close {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }

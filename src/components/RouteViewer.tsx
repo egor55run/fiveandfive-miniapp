@@ -27,7 +27,10 @@ export default function RouteViewer({ maps, title, onClose }: { maps: RouteMapIt
       <div className="route-viewer__head" onClick={(e) => e.stopPropagation()}>
         <span className="route-viewer__title">Карта трассы · {title}</span>
         <button type="button" className="route-viewer__close" aria-label="Закрыть" onClick={onClose}>
-          ×
+          {/* Крестик рисуем, а не символом «×»: в части шрифтов сайта его нет. */}
+          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+            <path d="M3 3 L19 19 M19 3 L3 19" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+          </svg>
         </button>
       </div>
       <div className="route-viewer__body" onClick={(e) => e.stopPropagation()}>
