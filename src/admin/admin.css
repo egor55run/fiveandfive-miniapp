@@ -976,3 +976,143 @@ select:focus {
   color: #f08a8a;
   white-space: nowrap;
 }
+
+/* ─── Выдача пакетов (2026-11-27): удобно с телефона ─────────────────────── */
+.pk-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pk-controls select,
+.pk-search input {
+  min-height: 48px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 17px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-sm);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  width: 100%;
+  box-sizing: border-box;
+}
+.pk-count {
+  margin: 0;
+  font-size: 20px;
+}
+.pk-scan-btn,
+.pk-issue {
+  min-height: 56px;
+  font-size: 19px;
+  width: 100%;
+}
+.pk-search {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+.pk-search .ad-btn {
+  min-height: 48px;
+}
+.pk-scan {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pk-scan__video {
+  width: 100%;
+  max-height: 60vh;
+  border-radius: var(--r-md);
+  background: #000;
+  object-fit: cover;
+}
+.pk-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pk-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--r-md);
+  background: var(--bg-surface);
+  border: 2px solid var(--border-subtle);
+}
+.pk-card--done {
+  border-color: rgba(18, 192, 38, 0.6);
+}
+.pk-card__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.pk-card__bib {
+  min-width: 72px;
+  padding: 8px 10px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 30px;
+  border-radius: var(--r-sm);
+  background: #fff;
+  color: #111;
+}
+.pk-card__name {
+  font-size: 20px;
+  font-weight: 700;
+}
+.pk-warn {
+  padding: 14px;
+  border-radius: var(--r-sm);
+  background: #ffb003;
+  color: #111;
+  font-size: 22px;
+  font-weight: 800;
+  text-align: center;
+  text-transform: uppercase;
+}
+.pk-alert {
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: rgba(229, 72, 72, 0.18);
+  color: #f08a8a;
+  font-weight: 700;
+}
+.pk-done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--r-sm);
+  background: rgba(18, 192, 38, 0.15);
+  color: #7be08a;
+  font-weight: 700;
+  font-size: 17px;
+}
+.pk-left {
+  margin: 0;
+  padding-left: 18px;
+  line-height: 1.7;
+}
+
+/* ─── Админы (2026-11-27) ─────────────────────────────────────────────────── */
+.ad-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.ad-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.ad-admin {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border-subtle);
+}

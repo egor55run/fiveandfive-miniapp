@@ -6,6 +6,7 @@ import { pickupWhen, pickupWhere } from '../../../../lib/pickup';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import RegistrationCta from '../../../../components/site/RegistrationCta';
+import { RouteButton } from '../../../../components/RouteViewer';
 import { apiAsset, registrationState, type EventDto } from '../../../../lib/api';
 import { docPath, type Lang } from '../../../../lib/legal';
 import { fetchEventBySlug, fetchEvents, fetchSiteSettings } from '../../../../site/data';
@@ -227,6 +228,10 @@ export default async function RacePage({ params }: Props) {
       </dl>
 
       <RegistrationCta event={event} lang={lang} />
+      {/* Карта трассы во весь экран — у любого старта с загруженной картой (2026-11-27). */}
+      <RouteButton maps={routeMapsOf(event)} title={event.title} className="race-map-btn">
+        {r.route}
+      </RouteButton>
 
       {/* Блоки: поле из админки; пусто — у этапа текст серии, у отдельного старта блок скрыт (2026-11-11). */}
       <div className="race__blocks">

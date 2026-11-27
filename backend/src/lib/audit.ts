@@ -18,7 +18,14 @@ export type AuditAction =
   | 'user.merge'
   | 'season.update'
   | 'broadcast.send'
-  | 'settings.update';
+  | 'settings.update'
+  | 'admin.add'
+  | 'admin.update'
+  | 'admin.remove'
+  | 'pickup.issue'
+  | 'pickup.undo'
+  /** Прочие изменения из админки — общая запись (plugins/adminJournal). */
+  | 'api.call';
 
 /** { поле: [было, стало] } — только то, что действительно изменилось. */
 export type AuditChanges = Record<string, [string | null, string | null]>;

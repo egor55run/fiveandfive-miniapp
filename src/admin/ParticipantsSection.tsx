@@ -23,7 +23,7 @@ import { formatDate, formatDateTime, formatSeconds, fullName, PAYMENT_LABEL } fr
 
 const STATUSES: PaymentStatus[] = ['PENDING', 'PAID', 'CANCELLED'];
 
-export default function ParticipantsSection() {
+export default function ParticipantsSection({ canRefund = true }: { canRefund?: boolean }) {
   const [events, setEvents] = useState<AdminEvent[]>([]);
   const [eventId, setEventId] = useState<number | null>(null);
   const [participants, setParticipants] = useState<Participant[]>([]);
@@ -523,7 +523,7 @@ export default function ParticipantsSection() {
                     >
                       Двойники
                     </button>
-                    {p.paymentStatus === 'PAID' && !p.manual && !p.refund && !p.refundRequest && (
+                    {canRefund && p.paymentStatus === 'PAID' && !p.manual && !p.refund && !p.refundRequest && (
                       <button
                         type="button"
                         className="ad-btn ad-btn--sm"

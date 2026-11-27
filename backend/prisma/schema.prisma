@@ -181,6 +181,9 @@ model Registration {
   /// записался заново. Суммы — в refunds.
   refundedAt    DateTime?     @map("refunded_at")
   qrCode        String?       @map("qr_code")
+  /// Стартовый пакет выдан (панель «Выдача», 2026-11-27): когда и кто (telegram_id админа).
+  pickedUpAt    DateTime?     @map("picked_up_at")
+  pickedUpBy    BigInt?       @map("picked_up_by")
   registeredAt  DateTime      @default(now()) @map("registered_at")
 
   user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -397,6 +400,22 @@ model AdminSession {
   @@map("admin_sessions")
 }
 
+/// Админы, которых добавил владелец (2026-11-27). Владелец — id из ADMIN_TELEGRAM_IDS,
+/// у него все разделы; здесь — остальные, с галочками разделов (lib/adminAccess).
+model AdminUser {
+  id         Int      @id @default(autoincrement())
+  telegramId BigInt   @unique @map("telegram_id")
+  name       String
+  username   String?
+  /// pickup, participants, events, results, broadcasts, finance, settings
+  sections   String[]
+  createdBy  BigInt   @map("created_by")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@map("admin_users")
+}
+
 enum PaymentPurpose {
   /// Одиночная регистрация на старт.
   REGISTRATION
@@ -596,6 +615,7 @@ model AdminAuditLog {
   createdAt       DateTime @default(now()) @map("created_at")
 
   @@index([eventId, createdAt])
+  @@index([createdAt])
   @@map("admin_audit_log")
 }
 

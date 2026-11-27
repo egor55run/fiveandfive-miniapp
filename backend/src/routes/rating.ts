@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { prisma } from '../prisma';
 import { eventProtocol } from '../lib/results';
+import { diplomaData } from '../lib/diploma';
 import { verifyInitData } from '../lib/telegramAuth';
 import { CUTOFF_SECONDS, MIN_POINTS, PROTEST_HOURS, RATING_METERS, T0, protestUntil, seasonStandings, stageProtocol } from '../lib/rating';
 
@@ -46,6 +47,13 @@ export async function ratingRoutes(app: FastifyInstance) {
     if (!season) return reply.code(404).send({ error: 'Сезон не найден' });
     const table = await seasonStandings(season.id, { publicOnly: true, meUserId: await meOf(req) });
     return { season: { id: season.id, title: season.title, year: season.year }, formula: FORMULA, ...withoutUserId(table) };
+  });
+
+  /** GET /diplomas/:token — данные диплома финишёра (картинку и PDF рисует сайт). */
+  app.get<{ Params: { token: string } }>('/diplomas/:token', async (req, reply) => {
+    const d = await diplomaData(req.params.token);
+    if (!d) return reply.code(404).send({ error: 'Диплом не найден' });
+    return d;
   });
 
   /** GET /results/:slug — протокол старта по дистанциям (любой старт; без баллов). */

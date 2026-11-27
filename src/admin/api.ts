@@ -55,7 +55,16 @@ async function request<T>(
 
 // ---------- Вход ----------
 
-export type AdminInfo = { telegramId: string; firstName?: string | null; username?: string | null };
+export type AdminSection = 'pickup' | 'participants' | 'events' | 'results' | 'broadcasts' | 'finance' | 'settings';
+export type AdminInfo = {
+  telegramId: string;
+  firstName?: string | null;
+  username?: string | null;
+  /** Из /admin/me (2026-11-27): владелец и разделы, к которым есть доступ. */
+  owner?: boolean;
+  sections?: AdminSection[];
+  name?: string | null;
+};
 
 /** Payload, который Telegram Login Widget отдаёт в колбэк. */
 export type WidgetPayload = Record<string, string | number>;
@@ -891,3 +900,68 @@ export type SeasonSummaryStatus = {
 export const getSeasonSummaryStatus = (seasonId: number) => request<SeasonSummaryStatus>(`/admin/seasons/${seasonId}/summary`);
 export const publishSeasonSummary = (seasonId: number) =>
   request<{ recipients: number; republished: boolean }>(`/admin/seasons/${seasonId}/summary`, { method: 'POST', body: {} });
+
+// ---------- Выдача стартовых пакетов (2026-11-27) ----------
+
+export type PickupCard = {
+  registrationId: number;
+  event: { id: number; title: string; date: string };
+  bib: number | null;
+  name: string;
+  gender: 'MALE' | 'FEMALE' | null;
+  phone: string | null;
+  distance: string | null;
+  age: number | null;
+  needsParentConsent: boolean;
+  seasonPass: boolean;
+  status: string;
+  refunded: boolean;
+  pickedUpAt: string | null;
+  pickedUpBy: string | null;
+};
+export type PickupRow = {
+  registrationId: number;
+  bib: number | null;
+  name: string;
+  phone: string | null;
+  distance: string | null;
+  needsParentConsent: boolean;
+  pickedUpAt: string | null;
+  pickedUpBy: string | null;
+};
+export type PickupSummary = { event: { id: number; title: string; date: string }; total: number; issued: number; rows: PickupRow[] };
+
+export const getPickup = (eventId: number) => request<PickupSummary>(`/admin/pickup/${eventId}`);
+export const searchPickup = (eventId: number, q: string) => request<PickupCard[]>(`/admin/pickup/${eventId}/search?q=${encodeURIComponent(q)}`);
+export const scanPickup = (code: string) => request<PickupCard>(`/admin/pickup/scan?code=${encodeURIComponent(code)}`);
+export const issuePickup = (registrationId: number) => request<PickupCard>(`/admin/pickup/${registrationId}/issue`, { method: 'POST', body: {} });
+export const undoPickup = (registrationId: number) => request<PickupCard>(`/admin/pickup/${registrationId}/undo`, { method: 'POST', body: {} });
+
+// ---------- Админы и журнал (2026-11-27, только владелец) ----------
+
+export type AdminListItem = { id: number; telegramId: string; name: string; username: string | null; sections: AdminSection[]; createdAt: string };
+export type AdminsResponse = {
+  sections: { id: AdminSection; label: string }[];
+  owners: { telegramId: string; name: string }[];
+  admins: AdminListItem[];
+};
+export const getAdmins = () => request<AdminsResponse>('/admin/admins');
+export const addAdmin = (body: { account: string; name?: string; sections: AdminSection[] }) => request<{ id: number }>('/admin/admins', { method: 'POST', body });
+export const updateAdmin = (id: number, body: { name?: string; sections?: AdminSection[] }) => request<{ ok: true }>(`/admin/admins/${id}`, { method: 'PATCH', body });
+export const removeAdmin = (id: number) => request<{ ok: true }>(`/admin/admins/${id}`, { method: 'DELETE' });
+
+export type JournalEntry = {
+  id: number;
+  at: string;
+  admin: { telegramId: string; name: string };
+  action: string;
+  event: string | null;
+  subject: string;
+  changes: Record<string, [string | null, string | null]>;
+};
+export const getJournal = (q: { admin?: string; before?: number }) => {
+  const p = new URLSearchParams({ limit: '100' });
+  if (q.admin) p.set('admin', q.admin);
+  if (q.before) p.set('before', String(q.before));
+  return request<JournalEntry[]>(`/admin/journal?${p.toString()}`);
+};

@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import type { ResultStatus } from '@prisma/client';
 import { z } from 'zod';
 import { prisma } from '../../prisma';
+import { diplomaUrl } from '../../lib/diploma';
 import { deliver, formatFinishTime, resultText } from '../../lib/notify';
 import { personLabel, writeAudit } from '../../lib/audit';
 import { syncEventPublished } from '../../lib/results';
@@ -176,6 +177,7 @@ async function notifyResults(eventId: number, log: Logger, distanceIds?: number[
         gender,
         distance: multi && r.eventDistanceId ? labelOf.get(r.eventDistanceId) ?? null : null,
         seasonLine: now ? seasonPlaceLine(stageNo, before.get(r.userId)?.place ?? null, now.place) : null,
+        diplomaUrl: r.status === 'FINISHED' ? diplomaUrl(r.id) : null,
       }),
       log,
     });

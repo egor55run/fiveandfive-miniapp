@@ -1929,3 +1929,77 @@ html.site-fonts body {
   color: var(--muted, #5e574d);
   font-variant-numeric: tabular-nums;
 }
+
+/* Диплом финишёра в протоколе (2026-11-27). */
+.diploma-link {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Карта трассы во весь экран (2026-11-27): кнопка на странице старта. */
+.race-map-btn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.race-map-btn::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff6a13;
+}
+.route-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  background: rgba(21, 19, 15, 0.95);
+  padding: 8px 12px 16px;
+}
+.route-viewer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #fff;
+}
+.route-viewer__title {
+  font-weight: 700;
+}
+.route-viewer__close {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 32px;
+  line-height: 1;
+  cursor: pointer;
+}
+.route-viewer__body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-height: 0;
+}
+.route-viewer__body .route-carousel {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.route-viewer__body .route-carousel img {
+  max-height: 80vh;
+  object-fit: contain;
+  touch-action: pinch-zoom;
+}

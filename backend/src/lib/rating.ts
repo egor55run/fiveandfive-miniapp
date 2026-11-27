@@ -1,5 +1,6 @@
 import type { Gender, Prisma, ResultStatus } from '@prisma/client';
 import { prisma } from '../prisma';
+import { diplomaToken } from './diploma';
 
 /**
  * Рейтинг серии (решения пользователя 2026-10-23).
@@ -102,6 +103,8 @@ export type StageRow = {
   status: ResultStatus;
   points: number;
   me: boolean;
+  /** Токен диплома финишёра (lib/diploma) — когда результаты опубликованы. */
+  diploma: string | null;
 };
 
 /** Старт входит в рейтинг: у него есть дистанция 5 км из справочника. */
@@ -153,6 +156,7 @@ export async function stageProtocol(
           status: r.status,
           points: resultPoints(r, g),
           me,
+          diploma: published && r.status === 'FINISHED' && r.finishTime !== null ? diplomaToken(r.id) : null,
         };
       })
       .sort((a, b) => (a.place ?? Infinity) - (b.place ?? Infinity) || a.status.localeCompare(b.status) || a.name.localeCompare(b.name));

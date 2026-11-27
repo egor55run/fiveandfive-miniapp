@@ -87,6 +87,8 @@ export type StageRow = {
   status: 'FINISHED' | 'DNF' | 'DNS' | 'DSQ';
   points: number;
   me: boolean;
+  /** Токен диплома финишёра (/diplom/<токен>). */
+  diploma?: string | null;
 };
 
 export type StageRating = {
@@ -120,7 +122,7 @@ export async function fetchSeasonRating(): Promise<SeasonRating | null> {
 }
 
 /** Протокол старта по дистанциям (GET /results/:slug) — любой старт, без баллов. */
-export type ProtocolRow = { place: number | null; name: string; bib: number | null; time: number | null; status: StageRow['status']; me: boolean };
+export type ProtocolRow = { place: number | null; name: string; bib: number | null; time: number | null; status: StageRow['status']; me: boolean; diploma?: string | null };
 export type DistanceProtocol = { distanceId: number; label: string; published: boolean; protestUntil: string | null; men: ProtocolRow[]; women: ProtocolRow[] };
 export type EventResults = {
   event: { id: number; title: string; slug: string | null; date: string; location: string; seriesStage: boolean };

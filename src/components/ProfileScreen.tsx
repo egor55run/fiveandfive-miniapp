@@ -11,6 +11,8 @@ import type { RaceResult } from '../data/results';
 import { useSeasonProgress } from '../hooks/useSeasonProgress';
 // TODO: номер участника бэкенд пока не отдаёт — см. комментарий в файле.
 import FitTitle from './FitTitle';
+import TicketQr from './TicketQr';
+import DiplomaButtons from './DiplomaButtons';
 import RouteCarousel from './RouteCarousel';
 import { routeMapsOf } from '../lib/routeMaps';
 
@@ -362,6 +364,15 @@ function ProfileScreen({
             </p>
           )}
 
+          {/* Билет с QR — показать волонтёру при получении стартового пакета (2026-11-27). */}
+          {myReg && myReg.paymentStatus === 'PAID' && (
+            myReg.pickedUpAt ? (
+              <p className="pf-ticket__done">✓ Стартовый пакет получен {dateShort.format(new Date(myReg.pickedUpAt))}, {timeFmt.format(new Date(myReg.pickedUpAt))}</p>
+            ) : (
+              <TicketQr registrationId={myReg.id} code={myReg.qrCode} bib={myReg.bibNumber} />
+            )
+          )}
+
           {/* Карта трассы — те же карты, что на главной; выдача пакетов — из админки старта. */}
           <div className="pf-next__links">
             <button type="button" className="pf-link" aria-expanded={mapOpen} onClick={() => setMapOpen((v) => !v)}>
@@ -461,6 +472,7 @@ function ProfileScreen({
                   <span className="pf-past__time num">{race.time}</span>
                   <span className="pf-past__place">{race.place} место</span>
                 </div>
+                {race.diploma && <DiplomaButtons token={race.diploma} />}
               </article>
             ))}
           </section>

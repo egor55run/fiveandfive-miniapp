@@ -23,6 +23,7 @@ function Table({ title, rows }: { title: string; rows: ProtocolRow[] }) {
                 <th className="num">Номер</th>
                 <th>Участник</th>
                 <th className="num">Время</th>
+                <th className="num"><span className="visually-hidden">Диплом</span></th>
               </tr>
             </thead>
             <tbody>
@@ -32,6 +33,15 @@ function Table({ title, rows }: { title: string; rows: ProtocolRow[] }) {
                   <td className="num">{r.bib ?? '—'}</td>
                   <td>{r.name}</td>
                   <td className="num">{r.status === 'FINISHED' && r.time !== null ? formatRunTime(r.time) : STATUS_SHORT[r.status]}</td>
+                  <td className="num">
+                    {r.diploma ? (
+                      <a className="diploma-link" href={`/diplom/${r.diploma}/pdf`} target="_blank" rel="noopener" title="Диплом финишёра (PDF)">
+                        Диплом
+                      </a>
+                    ) : (
+                      ''
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>

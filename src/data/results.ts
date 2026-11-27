@@ -32,6 +32,8 @@ export type RaceResult = {
   compare: CompareByGroup | null;
   /** Адрес старта — открыть протокол. */
   slug: string | null;
+  /** Токен диплома финишёра (2026-11-27). */
+  diploma: string | null;
 };
 
 const TZ = 'Asia/Almaty';
@@ -90,6 +92,7 @@ export function toRaceResults(dtos: MeRaceResultDto[]): RaceResult[] {
     location: r.event.location,
     compare: r.compare ?? null,
     slug: r.event.slug ?? null,
+    diploma: r.diploma ?? null,
     time: mmss(r.finishTime),
     timeSeconds: r.finishTime,
     place: r.place,

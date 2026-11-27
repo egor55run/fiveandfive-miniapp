@@ -3,6 +3,8 @@ import { priceShort } from '../lib/prices';
 import type { EventDto } from '../lib/api';
 import FitTitle from './FitTitle';
 import { raceTheme } from '../lib/raceTheme';
+import { routeMapsOf } from '../lib/routeMaps';
+import { RouteButton } from './RouteViewer';
 
 type Props = {
   event: EventDto;
@@ -19,11 +21,15 @@ function RaceListItem({ event, onSelect }: Props) {
   // Оформление старта из админки: фон, логотип, акцентный цвет.
   const theme = raceTheme(event);
 
+  const maps = routeMapsOf(event);
+
+  // Карточка — кнопка старта; «Карта трассы» — отдельная кнопка рядом (2026-11-27),
+  // поэтому снаружи div, а не button: кнопки друг в друга не вкладываются.
   return (
+    <div className={`race-item${theme ? ` ${theme.className}` : ''}`} style={theme?.style}>
     <motion.button
       type="button"
-      className={`race-item${theme ? ` ${theme.className}` : ''}`}
-      style={theme?.style}
+      className="race-item__main"
       onClick={onSelect}
       whileTap={reduceMotion ? undefined : { scale: 0.99 }}
     >
@@ -45,6 +51,10 @@ function RaceListItem({ event, onSelect }: Props) {
         )}
       </div>
     </motion.button>
+      <RouteButton maps={maps} title={event.title} className="race-item__map">
+        Карта трассы
+      </RouteButton>
+    </div>
   );
 }
 

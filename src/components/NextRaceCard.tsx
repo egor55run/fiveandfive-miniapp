@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import RouteCarousel from './RouteCarousel';
+import { RouteButton } from './RouteViewer';
 import { routeMapsOf } from '../lib/routeMaps';
 import { priceShort } from '../lib/prices';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Map } from 'lucide-react';
+import { Map as MapIcon } from 'lucide-react';
 import {
   type EventDto,
   REGISTRATION_CLOSED_TEXT,
@@ -54,7 +54,6 @@ function NextRaceCard({ event, onRegister, registrationOpenForMe }: Props) {
   const target = useMemo(() => new Date(event.date), [event.date]);
   const { days, started } = useCountdown(target);
   const reduceMotion = useReducedMotion();
-  const [showRoute, setShowRoute] = useState(false);
 
   const soldOut = event.slotsLeft <= 0;
   const state = registrationState(event, registrationOpenForMe);
@@ -107,35 +106,8 @@ function NextRaceCard({ event, onRegister, registrationOpenForMe }: Props) {
         </div>
       )}
 
-      {showRoute && (
-        <motion.div
-          className="hero__map"
-          initial={reduceMotion ? false : { opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: 'auto' }}
-          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-        >
-          {maps.length > 0 ? (
-            // Несколько карт («5 км», «3 км») листаются свайпом, точки снизу.
-            <RouteCarousel maps={maps} title={event.title} />
-          ) : (
-            <div className="hero__map-stub">
-              <Map size={26} strokeWidth={1.8} />
-              Карта трассы появится здесь
-            </div>
-          )}
-        </motion.div>
-      )}
-
-      {!showRoute ? (
-        <motion.button
-          type="button"
-          className="btn-register"
-          onClick={() => setShowRoute(true)}
-          whileTap={reduceMotion ? undefined : { scale: 0.985 }}
-        >
-          Посмотреть трассу
-        </motion.button>
-      ) : (
+      {/* Главная кнопка — регистрация; карта трассы — рядом, во весь экран (2026-11-27). */}
+      <div className="hero__actions">
         <motion.button
           type="button"
           className="btn-register"
@@ -151,7 +123,11 @@ function NextRaceCard({ event, onRegister, registrationOpenForMe }: Props) {
                 ? 'Мест нет'
                 : 'Зарегистрироваться'}
         </motion.button>
-      )}
+        <RouteButton maps={maps} title={event.title} className="btn-secondary hero__map-btn">
+          <MapIcon size={18} strokeWidth={2} />
+          Карта трассы
+        </RouteButton>
+      </div>
     </motion.section>
   );
 }

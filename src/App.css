@@ -2528,3 +2528,165 @@ select.rfield__input {
   font-size: 15px;
   color: rgba(255, 255, 255, 0.85);
 }
+
+/* ─── Карта трассы во весь экран и кнопки на карточках (2026-11-27) ─────── */
+.hero__actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
+.hero__actions .btn-register {
+  width: auto;
+}
+.hero__map-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: auto;
+  padding: 0 16px;
+  white-space: nowrap;
+}
+.race-item__main {
+  all: unset;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-md);
+  cursor: pointer;
+  text-align: left;
+}
+.race-item__main:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 4px;
+  border-radius: var(--r-md);
+}
+.race-item__map {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-full);
+  cursor: pointer;
+}
+.route-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  background: rgba(0, 0, 0, 0.94);
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px calc(env(safe-area-inset-bottom, 0px) + 12px);
+}
+.route-viewer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #fff;
+}
+.route-viewer__title {
+  font-weight: 600;
+  font-size: 15px;
+}
+.route-viewer__close {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 32px;
+  line-height: 1;
+  cursor: pointer;
+}
+.route-viewer__body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-height: 0;
+}
+.route-viewer__body .route-carousel {
+  width: 100%;
+}
+.route-viewer__body .route-carousel img {
+  max-height: 78vh;
+  object-fit: contain;
+  touch-action: pinch-zoom;
+}
+
+/* ─── Билет с QR и диплом в профиле (2026-11-27) ───────────────────────── */
+.pf-ticket {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+.pf-ticket__btn {
+  width: 100%;
+}
+.pf-ticket__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--r-lg);
+  background: #fff;
+  color: #111;
+  text-align: center;
+}
+.pf-ticket__qr {
+  width: min(240px, 70vw);
+  aspect-ratio: 1;
+}
+.pf-ticket__qr svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pf-ticket__bib {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+}
+.pf-ticket__hint {
+  margin: 0;
+  font-size: 14px;
+  color: #444;
+}
+.pf-ticket__done {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: rgba(18, 192, 38, 0.15);
+  color: #7be08a;
+  font-weight: 600;
+}
+.pf-diploma {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.pf-diploma__label {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.pf-diploma__btn {
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: rgba(232, 79, 3, 0.18);
+  border: 1px solid rgba(255, 176, 3, 0.4);
+  border-radius: var(--r-full);
+  cursor: pointer;
+}

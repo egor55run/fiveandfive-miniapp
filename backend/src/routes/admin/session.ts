@@ -8,6 +8,7 @@ import {
   revokeSession,
 } from '../../lib/adminSession';
 import { verifyInitData } from '../../lib/telegramAuth';
+import { adminAccess } from '../../lib/adminAccess';
 import {
   isAdminTelegramId,
   LOGIN_FAILURE_MESSAGE,
@@ -120,7 +121,7 @@ export async function adminSessionRoutes(app: FastifyInstance) {
     if (!who.ok) return reply.code(who.code).send(who.body);
 
     // Подпись верна — но это ещё не значит, что перед нами администратор.
-    if (!isAdminTelegramId(who.identity.telegramId)) {
+    if (!isAdminTelegramId(who.identity.telegramId) && !(await adminAccess(who.identity.telegramId))) {
       req.log.warn(
         { telegramId: who.identity.telegramId, via: who.via },
         'Отказано во входе в админку: id не в списке',
@@ -166,6 +167,6 @@ export async function adminSessionRoutes(app: FastifyInstance) {
   /** GET /admin/me — SPA спрашивает при загрузке, авторизована ли она. */
   app.get('/admin/me', { preHandler: requireAdmin }, async (req) => {
     const admin = adminOf(req);
-    return { admin: { telegramId: String(admin.telegramId) } };
+    return { admin: { telegramId: String(admin.telegramId), owner: admin.owner, sections: admin.sections, name: admin.name } };
   });
 }

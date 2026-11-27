@@ -300,6 +300,8 @@ export type AuthResult = {
 
 export type MeRegistrationDto = {
   id: number;
+  /** Стартовый пакет выдан (панель «Выдача»). */
+  pickedUpAt?: string | null;
   eventId: number;
   seasonPassId: number | null;
   paymentStatus: string;
@@ -323,6 +325,8 @@ export type MeRegistrationDto = {
  */
 export type MeRaceResultDto = {
   id: number;
+  /** Токен диплома финишёра: /diplom/<токен>. */
+  diploma?: string | null;
   eventId: number;
   finishTime: number; // секунды
   place: number; // место в общем зачёте

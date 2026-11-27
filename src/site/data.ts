@@ -114,3 +114,7 @@ export const fetchSeasonSummary = cache((year: number) => getJson<SeasonSummaryP
 export const fetchSummarySeasons = cache(() => getJson<{ year: number; published: boolean }[]>('/seasons/summaries'));
 export const fetchSummaryCard = (year: number, token: string) =>
   getJson<SummaryCard>(`/seasons/summary/${year}/card/${encodeURIComponent(token)}`);
+
+// ---------- Диплом финишёра (2026-11-27) ----------
+export const fetchDiploma = (token: string) =>
+  getJson<import('./diploma').DiplomaData>(`/diplomas/${encodeURIComponent(token)}`);

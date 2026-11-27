@@ -1,6 +1,7 @@
 import type { Gender, Prisma, ResultStatus } from '@prisma/client';
 import { prisma } from '../prisma';
 import { protestUntil } from './rating';
+import { diplomaToken } from './diploma';
 
 /**
  * Результаты по дистанциям (2026-11-11). Каждая дистанция старта публикуется
@@ -29,7 +30,7 @@ export async function syncEventPublished(tx: Tx, eventId: number): Promise<void>
 /** «Фамилия Имя». */
 const fullName = (u: { lastName: string | null; firstName: string }) => [u.lastName, u.firstName].filter(Boolean).join(' ');
 
-export type ProtocolRow = { place: number | null; name: string; bib: number | null; time: number | null; status: ResultStatus; me: boolean };
+export type ProtocolRow = { place: number | null; name: string; bib: number | null; time: number | null; status: ResultStatus; me: boolean; diploma: string | null };
 export type DistanceProtocol = {
   distanceId: number;
   label: string;
@@ -57,7 +58,7 @@ export async function eventProtocol(eventId: number, opts: { publicOnly: boolean
     select: { userId: true, bibNumber: true },
   });
   const bibOf = new Map(regs.map((r) => [r.userId, r.bibNumber]));
-  const rows = (distanceId: number, g: Gender): ProtocolRow[] =>
+  const rows = (distanceId: number, g: Gender, published: boolean): ProtocolRow[] =>
     results
       .filter((r) => r.eventDistanceId === distanceId && r.user.gender === g)
       .map((r) => ({
@@ -67,6 +68,7 @@ export async function eventProtocol(eventId: number, opts: { publicOnly: boolean
         time: r.finishTime,
         status: r.status,
         me: opts.meUserId === r.userId,
+        diploma: r.status === 'FINISHED' && r.finishTime !== null && published ? diplomaToken(r.id) : null,
       }))
       .sort((a, b) => (a.place ?? Infinity) - (b.place ?? Infinity) || a.status.localeCompare(b.status) || a.name.localeCompare(b.name));
   return shown.map((d) => ({
@@ -74,7 +76,7 @@ export async function eventProtocol(eventId: number, opts: { publicOnly: boolean
     label: d.label,
     published: d.resultsPublishedAt !== null,
     protestUntil: protestUntil(d.resultsPublishedAt),
-    men: rows(d.id, 'MALE'),
-    women: rows(d.id, 'FEMALE'),
+    men: rows(d.id, 'MALE', d.resultsPublishedAt !== null),
+    women: rows(d.id, 'FEMALE', d.resultsPublishedAt !== null),
   }));
 }

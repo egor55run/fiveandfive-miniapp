@@ -5,11 +5,12 @@ import {
   touchSession,
 } from '../lib/adminSession';
 import { adminTelegramIds } from '../lib/telegramLogin';
+import { adminAccess, allowed, needFor, type Section } from '../lib/adminAccess';
 
 declare module 'fastify' {
   interface FastifyRequest {
-    /** Администратор текущей сессии. Заполняет requireAdmin. */
-    admin: { telegramId: number; sessionId: number } | null;
+    /** Администратор текущей сессии и его права. Заполняет requireAdmin. */
+    admin: { telegramId: number; sessionId: number; owner: boolean; sections: Section[]; name: string | null } | null;
   }
 }
 
@@ -54,18 +55,24 @@ export async function requireAdmin(req: FastifyRequest, reply: FastifyReply) {
 
   const telegramId = Number(session.telegramId);
 
-  // Права проверяем на каждом запросе, а не только при входе: если id убрали
-  // из ADMIN_TELEGRAM_IDS, выданная ранее сессия должна перестать работать.
-  if (!adminTelegramIds().has(telegramId)) {
-    req.log.warn({ telegramId }, 'Сессия есть, но id больше не в списке админов');
+  // Права проверяем на каждом запросе, а не только при входе: если админа
+  // удалили или сняли галочку раздела, выданная ранее сессия это сразу видит.
+  const access = await adminAccess(telegramId);
+  if (!access) {
+    req.log.warn({ telegramId }, 'Сессия есть, но аккаунт больше не админ');
     return reply.code(403).send({ error: 'Доступ запрещён', reason: 'not_admin' });
+  }
+  const need = needFor(req.method, req.routeOptions?.url ?? req.url.split('?')[0]);
+  if (!allowed(access, need)) {
+    req.log.warn({ telegramId, route: req.routeOptions?.url, need }, 'Нет доступа к разделу админки');
+    return reply.code(403).send({ error: 'Нет доступа к этому разделу', reason: 'forbidden_section' });
   }
 
   await touchSession(session);
-  req.admin = { telegramId, sessionId: session.id };
+  req.admin = { telegramId, sessionId: session.id, owner: access.owner, sections: access.sections, name: access.name };
 }
 
-export function adminOf(req: FastifyRequest): { telegramId: number; sessionId: number } {
+export function adminOf(req: FastifyRequest): NonNullable<FastifyRequest['admin']> {
   if (!req.admin) throw new Error('requireAdmin не подключён к этому роуту');
   return req.admin;
 }

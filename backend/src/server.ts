@@ -20,6 +20,9 @@ import { adminOpeningBroadcastRoutes } from './routes/admin/openingBroadcast';
 import { adminRaceAnnouncementsRoutes } from './routes/admin/raceAnnouncements';
 import { adminBroadcastsRoutes } from './routes/admin/broadcasts';
 import { adminSettingsRoutes } from './routes/admin/settings';
+import { adminAdminsRoutes } from './routes/admin/admins';
+import { adminPickupRoutes } from './routes/admin/pickup';
+import { setupAdminJournal } from './plugins/adminJournal';
 import { adminFinanceRoutes } from './routes/admin/finance';
 import { startSettings } from './lib/settings';
 import { scheduleIndexNow } from './lib/indexnow';
@@ -64,6 +67,7 @@ const app = Fastify({
 // роутам, зарегистрированным рядом. Здесь же падаем, если BOT_TOKEN не задан.
 setupTelegramAuth(app);
 setupAdminAuth(app);
+setupAdminJournal(app);
 
 /**
  * Разрешённые источники. В проде — только собственный домен: появилась
@@ -171,6 +175,8 @@ async function main() {
   await app.register(adminPromosRoutes);
   await app.register(adminBroadcastsRoutes);
   await app.register(adminSettingsRoutes);
+  await app.register(adminAdminsRoutes);
+  await app.register(adminPickupRoutes);
   await app.register(adminFinanceRoutes);
 
   // Правка в админке, видимая на сайте, — через минуту изменённые страницы

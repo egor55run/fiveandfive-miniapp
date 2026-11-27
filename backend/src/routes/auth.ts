@@ -16,6 +16,7 @@ import {
 } from '../lib/validation';
 import { requireTelegramAuth, tgUserOf } from '../plugins/telegramAuth';
 import { mySummaryAvailable } from '../lib/seasonSummary';
+import { diplomaToken } from '../lib/diploma';
 import { serializeEvent } from './events';
 import { placesAfterStage, publishedStages, resultPoints, seasonStandings } from '../lib/rating';
 import { distanceKey, myAnalytics } from '../lib/analytics';
@@ -240,12 +241,16 @@ export async function authRoutes(app: FastifyInstance) {
         // Стартовый номер (у абонемента — общий на сезон) и оформлен ли возврат.
         bibNumber: r.bibNumber,
         refunded: r.refundedAt !== null,
+        // Стартовый пакет выдан (панель «Выдача»).
+        pickedUpAt: r.pickedUpAt,
         // Цена, скидка, итог; у старта из абонемента — цена абонемента целиком.
         price: priceFor(r.seasonPassId ? { seasonPassId: r.seasonPassId } : { registrationId: r.id }),
         event: serializeEvent(r.event),
       })),
       results: user.results.map((r) => ({
         id: r.id,
+        // Диплом финишёра (results — только опубликованные финиши).
+        diploma: diplomaToken(r.id),
         eventId: r.eventId,
         finishTime: r.finishTime,
         // Место на своей дистанции среди своего пола (пол не указан — среди всех).
