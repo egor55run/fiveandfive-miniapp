@@ -1,6 +1,6 @@
 import type { Event, NotificationKind } from '@prisma/client';
 import { prisma } from '../prisma';
-import { botConfigured, escapeHtml, sendMessage, type SendOutcome } from './telegramBot';
+import { botConfigured, escapeHtml, sendMessage, type InlineButton, type SendOutcome } from './telegramBot';
 
 /**
  * Уведомления участникам: тексты, даты и журнал.
@@ -277,7 +277,7 @@ export type DeliverInput = {
   kind: NotificationKind;
   text: string;
   /** Своя кнопка под сообщением; по умолчанию — «Открыть приложение» на старт. */
-  button?: { text: string; url: string };
+  button?: InlineButton;
   log?: Logger;
 };
 
@@ -340,7 +340,9 @@ export async function deliver(input: DeliverInput): Promise<DeliverStatus> {
 
   let outcome: SendOutcome;
   try {
-    outcome = await sendMessage(telegramId.toString(), text, input.button ?? {
+    // Кнопка-ссылка — как раньше (Mini App открывается по ссылке); кнопка-нажатие — строкой клавиатуры.
+    const own = input.button ? ('url' in input.button ? { text: input.button.text, url: input.button.url } : [[input.button]]) : null;
+    outcome = await sendMessage(telegramId.toString(), text, own ?? {
       text: 'Открыть приложение',
       url: await appUrlFor(eventId),
     });

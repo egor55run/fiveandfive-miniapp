@@ -3,7 +3,7 @@ import { prisma } from '../prisma';
 import { deliverEmail } from './email';
 import { cancelEmail } from './emailTemplates';
 import { deliver } from './notify';
-import { escapeHtml } from './telegramBot';
+import { escapeHtml, type InlineButton } from './telegramBot';
 
 /**
  * Сообщения об отмене (решение пользователя 2026-11-28), бот + письмо, если
@@ -18,7 +18,8 @@ const APP_URL = (process.env.APP_URL ?? 'https://fiveandfive.kz').replace(/\/+$/
 const BOT = (process.env.BOT_USERNAME?.trim() || 'fiveandfive_run_bot').replace(/^@/, '');
 type Logger = { info: (o: object, m: string) => void; warn: (o: object, m: string) => void };
 
-export type CancelParts = { subject: string; title: string; lines: string[]; button: { text: string; url: string } };
+/** button — для письма (ссылка); botButton — для бота, если отличается: ссылку на самого бота Telegram не принимает. */
+export type CancelParts = { subject: string; title: string; lines: string[]; button: { text: string; url: string }; botButton?: InlineButton };
 
 /** Счёт истёк: старт или абонемент. */
 export function expiredParts(target: { kind: 'race'; title: string; slug: string | null } | { kind: 'pass' }): CancelParts {
@@ -51,6 +52,7 @@ export function organizerCancelParts(title: string): CancelParts {
     title: 'Запись отменена',
     lines: [`Ваша запись на «${title}» отменена.`, 'Если это ошибка, напишите нам в бот через «Задать вопрос».'],
     button: { text: 'Задать вопрос', url: `https://t.me/${BOT}?start=ask` },
+    botButton: { text: '❓ Задать вопрос', callback_data: 'ask' },
   };
 }
 
@@ -60,7 +62,7 @@ export function cancelTelegramText(p: CancelParts): string {
 
 async function send(user: User, eventId: number | null, kind: 'INVOICE_EXPIRED' | 'REGISTRATION_CANCELLED', p: CancelParts, log?: Logger) {
   try {
-    await deliver({ userId: user.id, telegramId: user.telegramId, eventId, kind, text: cancelTelegramText(p), button: p.button, log });
+    await deliver({ userId: user.id, telegramId: user.telegramId, eventId, kind, text: cancelTelegramText(p), button: p.botButton ?? p.button, log });
     await deliverEmail({ userId: user.id, eventId, kind, to: user.email, toName: user.firstName, message: cancelEmail({ firstName: user.firstName, parts: p }), log });
   } catch (err) {
     log?.warn({ userId: user.id, kind, err: err instanceof Error ? err.message : String(err) }, 'Не удалось сообщить об отмене');
