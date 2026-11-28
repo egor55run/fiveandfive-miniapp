@@ -344,6 +344,6 @@ export function refundEmail(p: {
       ],
       button: { text: 'Правила возврата', url: `${APP_URL}/oferta` },
     }),
-    text: plain([hello(p.firstName), '', head, ...(list.length ? ['', ...list.map((l) => `— ${l}`)] : []), '', ...tail, '', `Правила возврата: ${APP_URL}/oferta`]),
+    text: plain([hello(p.firstName), '', head, ...(list.length ? ['', ...list.map((l) => `— ${l}`)] : []), ...(tail.length ? ['', ...tail] : []), '', `Правила возврата: ${APP_URL}/oferta`]),
   };
 }
