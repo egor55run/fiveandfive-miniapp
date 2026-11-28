@@ -25,7 +25,7 @@ export type CancelParts = { subject: string; title: string; lines: string[]; but
 export function expiredParts(target: { kind: 'race'; title: string; slug: string | null } | { kind: 'pass' }): CancelParts {
   if (target.kind === 'pass') {
     return {
-      subject: 'Счёт на абонемент 5&5 истёк',
+      subject: 'Счёт на абонемент истёк',
       title: 'Счёт истёк',
       lines: [
         'Счёт на оплату абонемента 5&5 истёк, и места на стартах сезона освобождены.',
