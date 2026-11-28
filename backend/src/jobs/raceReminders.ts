@@ -59,7 +59,7 @@ export async function sendRaceReminders(
       pickupSlots: { orderBy: { startsAt: 'asc' } },
       registrations: {
         // Отменённые регистрации не в счёт: человек на старт не идёт.
-        where: { paymentStatus: { not: 'CANCELLED' } },
+        where: { paymentStatus: 'PAID' }, // только оплаченные (решение 2026-11-28)
         include: { user: true, distance: true },
       },
     },
@@ -147,7 +147,7 @@ export async function sendDayBeforeReminders(now: Date = new Date(), log = jobLo
     include: {
       pickupSlots: { orderBy: { startsAt: 'asc' } },
       registrations: {
-        where: { paymentStatus: { not: 'CANCELLED' } },
+        where: { paymentStatus: 'PAID' }, // только оплаченные (решение 2026-11-28)
         include: { user: true, distance: true },
       },
     },

@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { prisma } from '../../prisma';
+import { notifyCancelledByOrganizer } from '../../lib/cancelNotify';
 import { requireAdmin } from '../../plugins/adminAuth';
 import { ageOnStartDay, checkAge } from '../../lib/eligibility';
 import { ageFromBirthDate, formatBirthDate, parseBirthDate } from '../../lib/birthDate';
@@ -260,6 +261,8 @@ export async function adminParticipantsRoutes(app: FastifyInstance) {
         { registrationId: id, from: prev, to: next, slotDelta: delta },
         'Статус оплаты изменён из админки',
       );
+      // Организатор отменил запись (без возврата) — сообщаем участнику (2026-11-28).
+      if (next === 'CANCELLED') await notifyCancelledByOrganizer(id, req.log);
 
       const event = await prisma.event.findUnique({
         where: { id: registration.eventId },

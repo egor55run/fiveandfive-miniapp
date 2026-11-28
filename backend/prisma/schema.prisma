@@ -313,6 +313,10 @@ enum NotificationKind {
   REFUND
   /// «Ваши итоги сезона готовы» (eventId — последний этап сезона).
   SEASON_SUMMARY
+  /// Счёт не оплачен за 30 минут, место освобождено (2026-11-28).
+  INVOICE_EXPIRED
+  /// Организатор отменил запись без возврата (2026-11-28).
+  REGISTRATION_CANCELLED
 }
 
 enum NotificationStatus {

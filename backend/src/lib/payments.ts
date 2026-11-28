@@ -14,6 +14,7 @@ import {
   type ApiPayInvoice,
 } from './apipay';
 import { deliver, registrationText, seasonPassText } from './notify';
+import { notifyInvoiceExpired } from './cancelNotify';
 import {
   INVOICE_LIMIT_ERROR,
   INVOICE_LIMIT_MESSAGE,
@@ -530,6 +531,16 @@ export async function finishUnpaid(
   });
 
   log.info({ paymentId, state, slotsReleased: released }, 'Платёж закрыт без оплаты');
+  // Счёт истёк, место освобождено — сообщаем участнику (2026-11-28). Отмену
+  // ради нового счёта (superseded) и невыставленный счёт не считаем: человек
+  // видит их на экране оплаты.
+  if (state === 'EXPIRED' && released > 0) {
+    const payment = await prisma.payment.findUnique({ where: { id: paymentId } });
+    if (payment) {
+      const t = targetOf(payment);
+      await notifyInvoiceExpired(t.purpose === 'REGISTRATION' ? { registrationId: t.registrationId } : { seasonPassId: t.seasonPassId }, log);
+    }
+  }
 }
 
 /** Отменить неоплаченные регистрации цели и вернуть места. Сколько мест вернули. */

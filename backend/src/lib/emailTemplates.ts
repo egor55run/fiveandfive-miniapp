@@ -347,3 +347,19 @@ export function refundEmail(p: {
     text: plain([hello(p.firstName), '', head, ...(list.length ? ['', ...list.map((l) => `— ${l}`)] : []), ...(tail.length ? ['', ...tail] : []), '', `Правила возврата: ${APP_URL}/oferta`]),
   };
 }
+
+/** Счёт истёк / запись отменена организатором (тексты — lib/cancelNotify). */
+export function cancelEmail(p: { firstName: string | null; parts: { subject: string; title: string; lines: string[]; button: { text: string; url: string } } }): EmailMessage {
+  const { subject, title, lines, button } = p.parts;
+  return {
+    subject: `${subject} — 5&5`,
+    html: layout({
+      preheader: lines[0] ?? title,
+      title,
+      greeting: hello(p.firstName),
+      blocks: lines.map((l) => ({ kind: 'p' as const, html: esc(l) })),
+      button,
+    }),
+    text: plain([hello(p.firstName), '', ...lines, '', `${button.text}: ${button.url}`]),
+  };
+}
